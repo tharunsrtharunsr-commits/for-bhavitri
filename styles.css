@@ -982,6 +982,73 @@ button,
   color: var(--ink-muted);
 }
 
+.jar-prompt-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 680px;
+  margin: 20px auto 0;
+}
+
+@media (max-width: 560px) {
+  .jar-prompt-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.jar-prompt-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-soft);
+  background: var(--surface-card);
+  color: var(--ink-primary);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-align: left;
+  line-height: 1.35;
+  box-shadow: 0 4px 14px -10px rgba(92, 48, 69, 0.24);
+  transition: transform 0.18s var(--ease-spring), border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.jar-prompt-btn:hover {
+  transform: translateY(-2px);
+  background: var(--rose-100);
+  border-color: var(--rose-300);
+}
+
+.jar-prompt-btn.is-opened {
+  border-color: rgba(159, 126, 198, 0.45);
+  background: #fcf8ff;
+}
+
+.jar-prompt-btn.is-selected {
+  background: linear-gradient(135deg, #d72b67, #b52154);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 8px 18px -8px rgba(181, 33, 84, 0.55);
+}
+
+.jar-prompt-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(200, 46, 97, 0.25);
+  flex-shrink: 0;
+}
+
+.jar-prompt-btn.is-opened .jar-prompt-dot {
+  background: var(--lavender-500);
+}
+
+.jar-prompt-btn.is-selected .jar-prompt-dot {
+  background: #ffffff;
+}
+
 /* =========================================================
    CHAPTER 4: HEARTFELT UNFOLDING LETTER
    ========================================================= */

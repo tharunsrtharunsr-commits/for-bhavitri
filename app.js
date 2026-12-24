@@ -734,8 +734,21 @@
   }
 
   // =========================================================
-  // WISHES & REASONS JAR
+  // WISHES & REASONS JAR ("Touch when..." notes)
   // =========================================================
+  function normalizeJarNote(entry, idx) {
+    if (entry && typeof entry === "object") {
+      return {
+        prompt: entry.prompt || `Note #${idx + 1}`,
+        text: entry.text || "",
+      };
+    }
+    return {
+      prompt: `Note #${idx + 1}`,
+      text: String(entry || ""),
+    };
+  }
+
   function renderJarSection() {
     document.getElementById("jar-eyebrow").textContent = config.jar.eyebrow;
     document.getElementById("jar-title").textContent = config.jar.title;
@@ -746,28 +759,66 @@
     currentNoteIndex = -1;
     openedNotesSet = new Set();
     const notes = config.jar.notes || [];
-    document.getElementById("jar-note-badge").textContent = "Wishes Jar";
+    document.getElementById("jar-note-badge").textContent = "Open When Jar";
     document.getElementById("jar-note-text").textContent =
-      "Tap the jar to pull out your first birthday note!";
+      "Pick any prompt below or tap the jar to open a note!";
     document.getElementById("jar-note-counter").textContent = `0 of ${notes.length} opened`;
+
+    const grid = document.getElementById("jar-prompt-grid");
+    if (grid) {
+      grid.innerHTML = "";
+      notes.forEach((raw, idx) => {
+        const note = normalizeJarNote(raw, idx);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "jar-prompt-btn";
+        btn.dataset.jarIndex = String(idx);
+
+        const label = document.createElement("span");
+        label.textContent = note.prompt;
+
+        const dot = document.createElement("span");
+        dot.className = "jar-prompt-dot";
+        dot.setAttribute("aria-hidden", "true");
+
+        btn.appendChild(label);
+        btn.appendChild(dot);
+        btn.addEventListener("click", () => openJarNote(idx));
+        grid.appendChild(btn);
+      });
+    }
   }
 
-  function pullJarNote() {
+  function openJarNote(index) {
     const notes = config.jar.notes || [];
     if (notes.length === 0) return;
 
-    currentNoteIndex = (currentNoteIndex + 1) % notes.length;
-    openedNotesSet.add(currentNoteIndex);
+    currentNoteIndex = index;
+    openedNotesSet.add(index);
+    const note = normalizeJarNote(notes[index], index);
 
     const jarBtn = document.getElementById("jar-btn");
     jarBtn.classList.remove("is-shaking");
     void jarBtn.offsetWidth;
     jarBtn.classList.add("is-shaking");
 
-    document.getElementById("jar-note-badge").textContent = `Note #${currentNoteIndex + 1}`;
-    document.getElementById("jar-note-text").textContent = notes[currentNoteIndex];
+    document.getElementById("jar-note-badge").textContent = note.prompt;
+    document.getElementById("jar-note-text").textContent = note.text;
     document.getElementById("jar-note-counter").textContent =
       `${openedNotesSet.size} of ${notes.length} opened`;
+
+    document.querySelectorAll(".jar-prompt-btn").forEach((btn) => {
+      const idx = Number(btn.dataset.jarIndex);
+      btn.classList.toggle("is-selected", idx === index);
+      btn.classList.toggle("is-opened", openedNotesSet.has(idx));
+      btn.setAttribute("aria-pressed", String(idx === index));
+    });
+  }
+
+  function pullJarNote() {
+    const notes = config.jar.notes || [];
+    if (notes.length === 0) return;
+    openJarNote((currentNoteIndex + 1) % notes.length);
   }
 
   document.getElementById("jar-btn").addEventListener("click", pullJarNote);
